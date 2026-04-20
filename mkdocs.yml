@@ -1,0 +1,64 @@
+site_name: PyRulesEngine
+site_description: A cloud-agnostic, secure, and scalable Python Rules Engine.
+site_url: https://subhasis9995.github.io/py-rules-engine/
+repo_url: https://github.com/subhasis9995/py-rules-engine
+repo_name: subhasis9995/py-rules-engine
+
+theme:
+  name: material
+  palette:
+    # Palette toggle for light mode
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: indigo
+      accent: indigo
+      toggle:
+        icon: material/brightness-7
+        name: Switch to dark mode
+    # Palette toggle for dark mode
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: indigo
+      accent: indigo
+      toggle:
+        icon: material/brightness-4
+        name: Switch to light mode
+  features:
+    - navigation.tabs
+    - navigation.sections
+    - navigation.top
+    - search.suggest
+    - search.highlight
+    - content.code.copy
+
+nav:
+  - Home: index.md
+  - Introduction: Introduction.md
+  - Getting Started: Getting-Started.md
+  - Guides:
+      - Tutorial: TUTORIAL.md
+      - Use Cases: Use-Case.md
+  - Technical Reference:
+      - Architecture: ARCHITECTURE.md
+      - JDM Schema: JDM_SCHEMA.md
+      - LLM Prompting: LLM_PROMPT_GUIDE.md
+
+markdown_extensions:
+  - admonition
+  - pymdownx.highlight:
+      anchor_linenums: true
+  - pymdownx.inlinehilite
+  - pymdownx.snippets
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+  - pymdownx.tabbed:
+      alternate_style: true
+  - tables
+
+extra:
+  social:
+    - icon: fontawesome/brands/github
+      link: https://github.com/subhasis9995/py-rules-engine

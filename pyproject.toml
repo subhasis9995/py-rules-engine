@@ -71,7 +71,10 @@ dev = [
     "types-PyYAML>=6.0.0",
     "bandit[toml]>=1.7.8",
     "pytest-mock>=3.14.0",
+    "mkdocs>=1.5.0",
+    "mkdocs-material>=9.5.0",
 ]
+
 
 [project.scripts]
 re-validate = "rules_engine.cli:validate_rules"
