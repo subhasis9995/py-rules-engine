@@ -12,8 +12,8 @@
   <img alt="Security" src="https://img.shields.io/badge/OWASP-Hardened-green">
   <img alt="Coverage" src="https://img.shields.io/badge/Coverage-Excellent-brightgreen">
   <img alt="FastMCP" src="https://img.shields.io/badge/FastMCP-Agentic_AI-purple">
-  <a href="https://github.com/PyRulesEngine/py-rules-engine/actions/workflows/ci.yml">
-    <img alt="CI Status" src="https://github.com/PyRulesEngine/py-rules-engine/actions/workflows/ci.yml/badge.svg">
+  <a href="https://github.com/subhasis9995/py-rules-engine/actions/workflows/ci.yml">
+    <img alt="CI Status" src="https://github.com/subhasis9995/py-rules-engine/actions/workflows/ci.yml/badge.svg">
   </a>
 </p>
 

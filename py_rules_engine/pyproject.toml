@@ -22,11 +22,11 @@ classifiers = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/PyRulesEngine/py-rules-engine"
-Repository = "https://github.com/PyRulesEngine/py-rules-engine"
-Documentation = "https://github.com/PyRulesEngine/py-rules-engine/tree/main/docs"
-Issues = "https://github.com/PyRulesEngine/py-rules-engine/issues"
-Changelog = "https://github.com/PyRulesEngine/py-rules-engine/blob/main/CHANGELOG.md"
+Homepage = "https://github.com/subhasis9995/py-rules-engine"
+Repository = "https://github.com/subhasis9995/py-rules-engine"
+Documentation = "https://github.com/subhasis9995/py-rules-engine/tree/main/docs"
+Issues = "https://github.com/subhasis9995/py-rules-engine/issues"
+Changelog = "https://github.com/subhasis9995/py-rules-engine/blob/main/CHANGELOG.md"
 
 dependencies = [
     "pydantic>=2.6.0",
