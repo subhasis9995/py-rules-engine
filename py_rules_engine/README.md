@@ -12,6 +12,9 @@
   <img alt="Security" src="https://img.shields.io/badge/OWASP-Hardened-green">
   <img alt="Coverage" src="https://img.shields.io/badge/Coverage-Excellent-brightgreen">
   <img alt="FastMCP" src="https://img.shields.io/badge/FastMCP-Agentic_AI-purple">
+  <a href="https://github.com/PyRulesEngine/py-rules-engine/actions/workflows/ci.yml">
+    <img alt="CI Status" src="https://github.com/PyRulesEngine/py-rules-engine/actions/workflows/ci.yml/badge.svg">
+  </a>
 </p>
 
 A production-grade rule execution engine that is natively compatible with the **Microsoft RulesEngine JSON Decision Model (JDM) schema**. Built for futuristic agentic AI deployments natively exposing its architecture as a Model Context Protocol (MCP) server for Claude Desktop, Gemini, Cursor, and enterprise LLM orchestrators. Designed for maximum speed utilizing asynchronous execution mechanisms, Google's Common Expression Language (CEL), pluggable storage layers, and deep-validation Natural Language to JDM conversion schemas.
@@ -93,6 +96,14 @@ You can deploy directly into a local MCP environment to test tool integration dy
 ```bash
 mcp run rules_engine_mcp/server.py
 ```
+
+## Community & Governance
+
+We welcome contributions and foster an inclusive environment.
+- 🤝 **[Contributing](./CONTRIBUTING.md)**: Learn how to set up development and submit changes.
+- 🛡️ **[Code of Conduct](./CODE_OF_CONDUCT.md)**: Our community standards and expectations.
+- 🔒 **[Security Policy](./SECURITY.md)**: How to report vulnerabilities safely.
+- 📜 **[Changelog](./CHANGELOG.md)**: Track history of changes and releases.
 
 ## License
 
