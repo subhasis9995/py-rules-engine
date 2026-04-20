@@ -1,0 +1,14 @@
+- WorkflowName: AutoAdjudicateClaim
+  Version: 1.0.0
+  Rules:
+  - RuleName: ClaimApprovalGate
+    Operator: AndAlso
+    SuccessEvent: ClaimApproved
+    ErrorMessage: Claim denied due to policy violations.
+    Rules:
+    - RuleName: PolicyIsActive
+      Expression: patient.policy_status == 'Active'
+    - RuleName: CoveredProcedure
+      Expression: claim.icd_10_code in ['J01.90', 'E11.9', 'I10']
+    - RuleName: SufficientRemainingLimit
+      Expression: (policy.annual_limit - policy.used_limit) >= claim.billing_amount

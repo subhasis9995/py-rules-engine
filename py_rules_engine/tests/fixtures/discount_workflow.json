@@ -1,0 +1,46 @@
+[
+    {
+        "WorkflowName": "DiscountWorkflow",
+        "Version": "1.0.0",
+        "GlobalParams": [
+            {
+                "Name": "is_vip",
+                "Expression": "input1.customer_tier == 'VIP'"
+            }
+        ],
+        "Rules": [
+            {
+                "RuleName": "GiveDiscount",
+                "SuccessEvent": "10",
+                "ErrorMessage": "One or more conditions failed.",
+                "ErrorType": "Error",
+                "RuleExpressionType": "LambdaExpression",
+                "Operator": "AndAlso",
+                "Rules": [
+                    {
+                        "RuleName": "CheckMinimumAmount",
+                        "ErrorMessage": "Amount must be greater than 100",
+                        "ErrorType": "Error",
+                        "RuleExpressionType": "LambdaExpression",
+                        "Expression": "input1.total_amount > 100"
+                    },
+                    {
+                        "RuleName": "CheckVIPStatus",
+                        "ErrorMessage": "Customer must be a VIP",
+                        "ErrorType": "Error",
+                        "RuleExpressionType": "LambdaExpression",
+                        "Expression": "is_vip == True"
+                    }
+                ],
+                "Actions": {
+                    "OnSuccess": {
+                        "Name": "OutputExpression",
+                        "Context": {
+                            "Expression": "input1.total_amount * 0.9"
+                        }
+                    }
+                }
+            }
+        ]
+    }
+]

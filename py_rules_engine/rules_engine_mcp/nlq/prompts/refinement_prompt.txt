@@ -1,0 +1,14 @@
+The previous workflow generation attempt produced invalid JSON or failed schema validation.
+
+## Validation Errors
+{errors}
+
+## Original Request
+{nlq}
+
+## Your Previous (Invalid) Output
+{previous_json}
+
+## Instructions
+Fix ALL validation errors listed above and return ONLY the corrected JSON array.
+Do not explain the changes. Output only valid JSON.

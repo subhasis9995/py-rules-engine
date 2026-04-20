@@ -1,0 +1,22 @@
+- WorkflowName: FraudDetectionPipeline
+  Version: 1.0.0
+  Rules:
+    - RuleName: HighRiskTransfer
+      Operator: OrElse
+      SuccessEvent: FraudDetected_BlockTransfer
+      Rules:
+        - RuleName: AmountExceedsSafetyNet
+          RuleExpressionType: LambdaExpression
+          Expression: transaction.amount > 50000
+        - RuleName: SuspiciousDeviceOrVelocity
+          Operator: AndAlso
+          Rules:
+            - RuleName: NewDevice
+              RuleExpressionType: LambdaExpression
+              Expression: security.is_recognized_device == false
+            - RuleName: HighVelocity
+              RuleExpressionType: LambdaExpression
+              Expression: security.transfers_last_hour > 5
+        - RuleName: SanctionedCountry
+          RuleExpressionType: LambdaExpression
+          Expression: transaction.dest_country in ['North Korea', 'Iran', 'Syria']

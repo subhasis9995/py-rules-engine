@@ -1,0 +1,13 @@
+WorkflowName: Level2Workflow
+Version: 1.0.0
+Rules:
+- RuleName: CallLevel3
+  RuleExpressionType: LambdaExpression
+  Expression: 'true'
+  Actions:
+    OnSuccess:
+      Name: ExecuteWorkflow
+      Context:
+        WorkflowName: Level3Workflow
+        Inputs:
+          base_input: level1_value * 2

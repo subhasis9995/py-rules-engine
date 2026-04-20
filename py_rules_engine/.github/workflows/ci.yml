@@ -1,0 +1,155 @@
+# ===========================================================
+# PyRulesEngine — GitHub Actions CI/CD
+#
+# Jobs:
+#   quality  — Ruff lint, mypy, bandit (fast gate, all Python versions)
+#   test     — pytest with coverage (matrix: 3.11, 3.12)
+#   sonar    — SonarCloud analysis (main branch only)
+# ===========================================================
+
+name: CI
+
+on:
+  push:
+    branches: ["main", "develop", "release/**"]
+  pull_request:
+    branches: ["main", "develop"]
+
+env:
+  # Pin the Python version used by the quality job.
+  DEFAULT_PYTHON: "3.11"
+
+jobs:
+  # ============================================================
+  # 1. Code quality gate (lint + type check + security)
+  # ============================================================
+  quality:
+    name: "Quality Gate (${{ matrix.python-version }})"
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: true
+      matrix:
+        python-version: ["3.11", "3.12"]
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: "pip"
+
+      - name: Install dev dependencies
+        run: pip install -e ".[mcp-gemini,dev]"
+
+      # ---- Ruff lint --------------------------------------------
+      - name: Ruff — lint
+        run: ruff check rules_engine rules_engine_mcp tests
+
+      - name: Ruff — format check
+        run: ruff format --check rules_engine rules_engine_mcp tests
+
+      # ---- mypy -------------------------------------------------
+      - name: mypy — type check
+        run: mypy rules_engine rules_engine_mcp
+
+      # ---- Bandit -----------------------------------------------
+      - name: Bandit — security scan
+        run: bandit -r rules_engine rules_engine_mcp -c pyproject.toml -f txt
+        # Non-zero exit if findings ≥ medium severity; intentional gate.
+
+  # ============================================================
+  # 2. Tests with coverage
+  # ============================================================
+  test:
+    name: "Tests (Python ${{ matrix.python-version }})"
+    runs-on: ubuntu-latest
+    needs: quality
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.12"]
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: "pip"
+
+      - name: Install dev dependencies
+        run: pip install -e ".[mcp-gemini,dev]"
+
+      - name: Run pytest with coverage
+        run: |
+          pytest \
+            --cov=rules_engine \
+            --cov=rules_engine_mcp \
+            --cov-report=term-missing \
+            --cov-report=xml:coverage.xml \
+            --cov-fail-under=40 \
+            -v
+        env:
+          # No real API key needed — tests mock all LLM calls.
+          RULES_ENGINE__NLQ__LLM_API_KEY: "test-key-placeholder"
+          RULES_ENGINE__NLQ__LLM_BACKEND: "gemini"
+          RULES_ENGINE__NLQ__LLM_MODEL: "gemini-2.0-flash"
+
+      - name: Upload coverage report
+        uses: actions/upload-artifact@v4
+        if: matrix.python-version == env.DEFAULT_PYTHON
+        with:
+          name: coverage-xml
+          path: coverage.xml
+
+  # ============================================================
+  # 3. SonarCloud analysis (main branch only)
+  # ============================================================
+  sonar:
+    name: "SonarCloud"
+    runs-on: ubuntu-latest
+    needs: test
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+
+    steps:
+      - name: Checkout (full history for blame/SCM)
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.DEFAULT_PYTHON }}
+          cache: "pip"
+
+      - name: Install dev dependencies
+        run: pip install -e ".[mcp-gemini,dev]"
+
+      - name: Generate Ruff report (pylint format for Sonar)
+        run: ruff check --output-format pylint rules_engine rules_engine_mcp > ruff-report.txt || true
+
+      - name: Re-generate coverage XML
+        run: |
+          pytest \
+            --cov=rules_engine \
+            --cov=rules_engine_mcp \
+            --cov-report=xml:coverage.xml \
+            -q
+        env:
+          RULES_ENGINE__NLQ__LLM_API_KEY: "test-key-placeholder"
+
+      - name: SonarCloud Scan
+        uses: SonarSource/sonarcloud-github-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+        with:
+          args: >
+            -Dsonar.python.coverage.reportPaths=coverage.xml
+            -Dsonar.python.pylint.reportPaths=ruff-report.txt

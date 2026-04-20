@@ -1,0 +1,21 @@
+version: '3.8'
+
+services:
+  rules-engine-mcp:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "8000:8000"
+    volumes:
+      # Mount local rules directory into the container to allow hot-reloading
+      - ./rules:/app/rules:ro
+    environment:
+      - RULES_ENGINE__LOG_LEVEL=INFO
+      - RULES_ENGINE__TRANSPORT=sse
+      - RULES_ENGINE__LLM_BACKEND=openai
+      - OPENAI_API_KEY=${OPENAI_API_KEY:-}
+      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY:-}
+      - GEMINI_API_KEY=${GEMINI_API_KEY:-}
+    # Restart policy for scale and resilience
+    restart: unless-stopped

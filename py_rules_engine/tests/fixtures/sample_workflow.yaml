@@ -1,0 +1,26 @@
+- WorkflowName: TestWorkflow
+  Version: 1.0.0
+  GlobalParams:
+  - Name: discount_rate
+    Expression: '0.1'
+  Rules:
+  - RuleName: SimpleRule
+    SuccessEvent: SimpleSuccess
+    ErrorMessage: Simple rule failed.
+    RuleExpressionType: LambdaExpression
+    Expression: input1.value == 10.0
+    Actions:
+      OnSuccess:
+        Name: OutputExpression
+        Context:
+          Expression: input1.value * discount_rate
+  - RuleName: BranchRule
+    SuccessEvent: BranchSuccess
+    Operator: AndAlso
+    Rules:
+    - RuleName: Child1
+      RuleExpressionType: LambdaExpression
+      Expression: input1.active == true
+    - RuleName: Child2
+      RuleExpressionType: LambdaExpression
+      Expression: size(input1.items) > 0

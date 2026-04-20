@@ -1,0 +1,12 @@
+- WorkflowName: S3ProductionMountAcl
+  Version: 1.0.0
+  Rules:
+  - RuleName: MustHaveManagedDevice
+    RuleExpressionType: LambdaExpression
+    Expression: device.is_mdm_enrolled == true
+    ErrorMessage: 'Access Denied: Device not managed by IT.'
+  - RuleName: RequireEngineeringOrDevOps
+    RuleExpressionType: LambdaExpression
+    Expression: user.groups.exists(x, x in ['devops_prod', 'senior_eng'])
+    SuccessEvent: Authorized
+    ErrorMessage: 'Access Denied: Missing mandated IAM groups.'

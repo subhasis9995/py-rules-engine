@@ -1,0 +1,6 @@
+WorkflowName: "Level3Workflow"
+Version: "1.0.0"
+Rules:
+  - RuleName: "FinalCheck"
+    RuleExpressionType: "LambdaExpression"
+    Expression: "base_input > 100"

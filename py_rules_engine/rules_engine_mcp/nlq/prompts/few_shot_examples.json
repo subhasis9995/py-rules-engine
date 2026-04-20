@@ -1,0 +1,167 @@
+[
+  {
+    "nlq": "Give a 15% senior discount to customers over 65 years old who have a loyalty membership",
+    "workflow": [
+      {
+        "WorkflowName": "SeniorDiscountWorkflow",
+        "Version": "1.0.0",
+        "Rules": [
+          {
+            "RuleName": "ApplySeniorDiscount",
+            "RuleExpressionType": "LambdaExpression",
+            "Operator": "AndAlso",
+            "SuccessEvent": "15",
+            "ErrorMessage": "Customer does not qualify for the senior discount.",
+            "ErrorType": "Warning",
+            "Enabled": true,
+            "Rules": [
+              {
+                "RuleName": "CheckAge",
+                "RuleExpressionType": "LambdaExpression",
+                "Expression": "input1.age >= 65",
+                "ErrorMessage": "Customer must be 65 or older.",
+                "ErrorType": "Warning"
+              },
+              {
+                "RuleName": "CheckLoyaltyMembership",
+                "RuleExpressionType": "LambdaExpression",
+                "Expression": "input1.has_loyalty_membership == true",
+                "ErrorMessage": "Customer must have a loyalty membership.",
+                "ErrorType": "Warning"
+              }
+            ],
+            "Actions": {
+              "OnSuccess": {
+                "Name": "OutputExpression",
+                "Context": {
+                  "Expression": "input1.order_total * 0.85"
+                }
+              }
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "nlq": "Flag a transaction as suspicious if the amount exceeds $10,000 OR if the user account is less than 30 days old",
+    "workflow": [
+      {
+        "WorkflowName": "FraudDetectionWorkflow",
+        "Version": "1.0.0",
+        "Rules": [
+          {
+            "RuleName": "FlagSuspiciousTransaction",
+            "RuleExpressionType": "LambdaExpression",
+            "Operator": "OrElse",
+            "SuccessEvent": "SUSPICIOUS",
+            "ErrorMessage": "Transaction is within normal parameters.",
+            "ErrorType": "Warning",
+            "Enabled": true,
+            "Rules": [
+              {
+                "RuleName": "CheckHighAmount",
+                "RuleExpressionType": "LambdaExpression",
+                "Expression": "input1.transaction_amount > 10000.0",
+                "ErrorMessage": "Transaction amount is within limits.",
+                "ErrorType": "Warning"
+              },
+              {
+                "RuleName": "CheckNewAccount",
+                "RuleExpressionType": "LambdaExpression",
+                "Expression": "input1.account_age_days < 30.0",
+                "ErrorMessage": "Account is not new.",
+                "ErrorType": "Warning"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "nlq": "Calculate shipping cost based on package weight: under 1kg is $5, between 1kg and 5kg is $12, over 5kg is $25",
+    "workflow": [
+      {
+        "WorkflowName": "ShippingCostWorkflow",
+        "Version": "1.0.0",
+        "Rules": [
+          {
+            "RuleName": "CalculateShippingCost",
+            "RuleExpressionType": "DecisionTable",
+            "SuccessEvent": "ShippingCostCalculated",
+            "ErrorMessage": "Could not determine shipping cost.",
+            "ErrorType": "Error",
+            "Enabled": true,
+            "DecisionTable": {
+              "HitPolicy": "first",
+              "Inputs": {
+                "weight": "input1.weight_kg"
+              },
+              "Rows": [
+                {
+                  "conditions": { "weight": "< 1.0" },
+                  "results": { "shipping_cost": 5, "tier": "standard" }
+                },
+                {
+                  "conditions": { "weight": ">= 1.0 && weight < 5.0" },
+                  "results": { "shipping_cost": 12, "tier": "express" }
+                },
+                {
+                  "conditions": { "weight": ">= 5.0" },
+                  "results": { "shipping_cost": 25, "tier": "freight" }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "nlq": "Route an order to the correct fulfilment centre: digital orders go to DigitalHub, physical orders to WarehouseA, and subscription renewals to SubscriptionTeam",
+    "workflow": [
+      {
+        "WorkflowName": "OrderRoutingWorkflow",
+        "Version": "1.0.0",
+        "Rules": [
+          {
+            "RuleName": "RouteOrder",
+            "RuleExpressionType": "Switch",
+            "Expression": "input1.order_type",
+            "SuccessEvent": "OrderRouted",
+            "ErrorMessage": "Unknown order type — cannot route.",
+            "ErrorType": "Error",
+            "Enabled": true,
+            "SwitchBranches": {
+              "digital": [
+                {
+                  "RuleName": "SendToDigitalHub",
+                  "RuleExpressionType": "LambdaExpression",
+                  "Expression": "true",
+                  "SuccessEvent": "DigitalHub"
+                }
+              ],
+              "physical": [
+                {
+                  "RuleName": "SendToWarehouseA",
+                  "RuleExpressionType": "LambdaExpression",
+                  "Expression": "true",
+                  "SuccessEvent": "WarehouseA"
+                }
+              ],
+              "subscription": [
+                {
+                  "RuleName": "SendToSubscriptionTeam",
+                  "RuleExpressionType": "LambdaExpression",
+                  "Expression": "true",
+                  "SuccessEvent": "SubscriptionTeam"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    ]
+  }
+]

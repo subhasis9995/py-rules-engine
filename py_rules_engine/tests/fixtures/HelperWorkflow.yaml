@@ -1,0 +1,14 @@
+WorkflowName: HelperWorkflow
+Version: 1.0.0
+Rules:
+- RuleName: HelperDouble
+  RuleExpressionType: LambdaExpression
+  Expression: 'true'
+  LocalParams:
+  - Name: doubled
+    Expression: val * 2
+  Actions:
+    OnSuccess:
+      Name: OutputExpression
+      Context:
+        Expression: doubled

@@ -1,0 +1,54 @@
+- WorkflowName: DecisionModelWorkflow
+  Version: 1.0.0
+  Rules:
+  - RuleName: RiskDecisionTable
+    RuleExpressionType: DecisionTable
+    DecisionTable:
+      HitPolicy: first
+      Inputs:
+        score: user.score
+        age: user.age
+      Rows:
+      - conditions:
+          score: '>= 700'
+          age: '>= 21'
+        results:
+          status: APPROVED
+          tier: 1
+      - conditions:
+          score: '>= 600'
+          age: '>= 21'
+        results:
+          status: APPROVED
+          tier: 2
+      - conditions:
+          score: ''
+          age: ''
+        results:
+          status: DECLINED
+          tier: 0
+- WorkflowName: SwitchRoutingWorkflow
+  Version: 1.0.0
+  Rules:
+  - RuleName: RoleSwitch
+    RuleExpressionType: Switch
+    Expression: user.role
+    SwitchBranches:
+      admin:
+      - RuleName: AdminPath
+        RuleExpressionType: LambdaExpression
+        Expression: 'true'
+        Actions:
+          OnSuccess:
+            Name: OutputExpression
+            Context:
+              Expression: '{''access'': ''full''}'
+      default:
+      - RuleName: DefaultPath
+        RuleExpressionType: LambdaExpression
+        Expression: 'true'
+        Actions:
+          OnSuccess:
+            Name: OutputExpression
+            Context:
+              Expression: '{''access'': ''none''}'

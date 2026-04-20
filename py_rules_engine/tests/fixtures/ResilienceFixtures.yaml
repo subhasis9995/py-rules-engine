@@ -1,0 +1,52 @@
+- WorkflowName: MissingInputWF
+  Version: 1.0.0
+  Rules:
+  - RuleName: CheckAge
+    RuleExpressionType: LambdaExpression
+    Expression: user.profile.age > 18
+- WorkflowName: PartialFailureWF
+  Version: 1.0.0
+  Rules:
+  - RuleName: OrGroup
+    RuleExpressionType: LambdaExpression
+    Operator: Or
+    Rules:
+    - RuleName: FailDueToMissing
+      RuleExpressionType: LambdaExpression
+      Expression: missing.property == 1
+    - RuleName: SucceedRule
+      RuleExpressionType: LambdaExpression
+      Expression: input_val == 1
+- WorkflowName: InfiniteLoopA
+  Version: 1.0.0
+  Rules:
+  - RuleName: CallB
+    RuleExpressionType: LambdaExpression
+    Expression: 'true'
+    Actions:
+      OnSuccess:
+        Name: ExecuteWorkflow
+        Context:
+          WorkflowName: InfiniteLoopB
+- WorkflowName: InfiniteLoopB
+  Version: 1.0.0
+  Rules:
+  - RuleName: CallA
+    RuleExpressionType: LambdaExpression
+    Expression: 'true'
+    Actions:
+      OnSuccess:
+        Name: ExecuteWorkflow
+        Context:
+          WorkflowName: InfiniteLoopA
+- WorkflowName: SwitchMismatchWF
+  Version: 1.0.0
+  Rules:
+  - RuleName: MySwitch
+    RuleExpressionType: Switch
+    Expression: status
+    SwitchBranches:
+      ACTIVE:
+      - RuleName: IsActive
+        RuleExpressionType: LambdaExpression
+        Expression: 'true'

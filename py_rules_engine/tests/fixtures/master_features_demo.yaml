@@ -1,0 +1,86 @@
+- WorkflowName: MasterFeaturesDemo
+  Version: 1.0.0
+  GlobalParams:
+  - Name: BASE_TAX
+    Expression: '0.05'
+  Rules:
+  - RuleName: Feature1_Logical_Xor
+    RuleExpressionType: LambdaExpression
+    Operator: Xor
+    Properties:
+      desc: 'Demonstrates Xor: exactly one child must pass'
+    Rules:
+    - RuleName: Xor_A
+      Expression: user.type == 'GOLD'
+    - RuleName: Xor_B
+      Expression: user.type == 'SILVER'
+    Actions:
+      OnSuccess:
+        Name: OutputExpression
+        Context:
+          Expression: '''Targeted status achieved'''
+  - RuleName: Feature2_DecisionTable_Collect
+    RuleExpressionType: DecisionTable
+    Properties:
+      desc: Matches multiple rows and collects outputs
+    DecisionTable:
+      HitPolicy: collect
+      Inputs:
+        purchase_amount: order.total
+      Rows:
+      - conditions:
+          purchase_amount: '>= 100'
+        results:
+          promo: FREE_SHIPPING
+      - conditions:
+          purchase_amount: '>= 500'
+        results:
+          promo: GOLD_BADGE
+  - RuleName: Feature3_Switch_Routing
+    RuleExpressionType: Switch
+    Expression: request.channel
+    Properties:
+      desc: Routes execution based on a string value
+    SwitchBranches:
+      WEB:
+      - RuleName: WebSpecificLogic
+        RuleExpressionType: DecisionTable
+        DecisionTable:
+          HitPolicy: first
+          Inputs:
+            country: request.geo
+          Rows:
+          - conditions:
+              country: in ['US', 'CA']
+            results:
+              tax_multiplier: 1.2
+          - conditions:
+              country: ''
+            results:
+              tax_multiplier: 1.0
+      default:
+      - RuleName: MobileDefault
+        Expression: 'true'
+        Actions:
+          OnSuccess:
+            Name: OutputExpression
+            Context:
+              Expression: '{''tax_multiplier'': 1.0}'
+  - RuleName: Feature4_DataTransformation
+    RuleExpressionType: LambdaExpression
+    Expression: order.items_count > 0
+    Actions:
+      OnSuccess:
+        Name: TransformData
+        Context:
+          Query: 'items[?price > `10`].{name: title, cost: price}'
+  - RuleName: Feature5_Chaining_External
+    RuleExpressionType: LambdaExpression
+    Expression: 'true'
+    Actions:
+      OnSuccess:
+        Name: ExecuteWorkflow
+        Context:
+          WorkflowName: HelperWorkflow
+          Inputs:
+            val: order.total

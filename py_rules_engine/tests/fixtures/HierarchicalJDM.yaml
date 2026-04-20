@@ -1,0 +1,16 @@
+WorkflowName: "HierarchicalJDM"
+Version: "1.0.0"
+GlobalParams:
+  - Name: "level1_value"
+    Expression: "input_data.amount"
+Rules:
+  - RuleName: "CallLevel2"
+    RuleExpressionType: "LambdaExpression"
+    Expression: "level1_value > 0"
+    Actions:
+      OnSuccess:
+        Name: "ExecuteWorkflow"
+        Context:
+          WorkflowName: "Level2Workflow"
+          Inputs:
+            level1_value: "level1_value"
